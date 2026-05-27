@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive Deck Cost Calculator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2522;
+      --muted: #62716b;
+      --line: #d8dfd8;
+      --paper: #fbfaf6;
+      --panel: #ffffff;
+      --green: #2d6a4f;
+      --green-dark: #1f513c;
+      --teal: #157f86;
+      --gold: #c98c28;
+      --rust: #b85c38;
+      --shadow: 0 18px 48px rgba(32, 42, 38, 0.12);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(230, 239, 232, 0.82), rgba(251, 250, 246, 0.96) 36%),
+        repeating-linear-gradient(90deg, rgba(102, 83, 61, 0.1) 0 1px, transparent 1px 18px),
+        var(--paper);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 24px;
+      padding: 12px 0 28px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4.4vw, 4.8rem);
+      line-height: 0.94;
+      letter-spacing: 0;
+      max-width: 820px;
+    }
+
+    .subtitle {
+      max-width: 680px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 1.04rem;
+      line-height: 1.5;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-btn,
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .icon-btn {
+      width: 42px;
+      padding: 0;
+    }
+
+    .primary-btn {
+      gap: 8px;
+      padding: 0 16px;
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .icon-btn:hover,
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--green);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr) minmax(310px, 400px);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel,
+    .summary {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .panel h2,
+    .summary h2 {
+      margin: 0 0 16px;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .group {
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .group:first-of-type {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      gap: 12px;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .row.wide {
+      grid-template-columns: 1fr;
+    }
+
+    label,
+    .field-title {
+      display: block;
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .hint {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 10px;
+      outline: none;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(21, 127, 134, 0.16);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .segmented button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .segmented button.active {
+      color: #fff;
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .check {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      min-height: 46px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .check input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+    }
+
+    .preview {
+      min-height: 680px;
+      padding: 22px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .visual-wrap {
+      min-height: 370px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(209, 229, 217, 0.78), rgba(246, 242, 232, 0.9)),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.45) 0 1px, transparent 1px 24px),
+        linear-gradient(0deg, rgba(255, 255, 255, 0.45) 0 1px, transparent 1px 24px);
+      position: relative;
+    }
+
+    .deck {
+      --deck-w: 280px;
+      --deck-h: 190px;
+      width: var(--deck-w);
+      height: var(--deck-h);
+      border: 5px solid #4e3727;
+      border-radius: 5px;
+      position: relative;
+      box-shadow: 0 22px 44px rgba(60, 48, 37, 0.2);
+      background:
+        repeating-linear-gradient(90deg, #a86f40 0 16px, #8f5c36 16px 19px);
+      transform: perspective(900px) rotateX(58deg) rotateZ(-24deg);
+      transition: width 180ms ease, height 180ms ease;
+    }
+
+    .deck::before,
+    .deck::after {
+      content: "";
+      position: absolute;
+      background: rgba(37, 74, 60, 0.78);
+      border-radius: 4px;
+      opacity: var(--rail-opacity, 1);
+    }
+
+    .deck::before {
+      left: -14px;
+      top: -16px;
+      right: -14px;
+      height: 10px;
+    }
+
+    .deck::after {
+      right: -16px;
+      top: -14px;
+      bottom: -14px;
+      width: 10px;
+    }
+
+    .stairs {
+      position: absolute;
+      left: 30%;
+      bottom: -46px;
+      width: 96px;
+      height: 42px;
+      border-radius: 4px;
+      opacity: var(--stairs-opacity, 1);
+      background: repeating-linear-gradient(0deg, #9c653b 0 8px, #71472d 8px 11px);
+      border: 3px solid #4e3727;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .metric {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.35rem;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .insights {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .insight {
+      padding: 14px;
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      background: #f8fbfa;
+      min-height: 94px;
+    }
+
+    .insight:nth-child(2) {
+      border-left-color: var(--gold);
+    }
+
+    .insight b {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+
+    .insight p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .rate-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .rate-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .rate-item b {
+      font-size: 0.86rem;
+    }
+
+    .rate-item strong {
+      color: var(--green-dark);
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    .rate-item span {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .summary {
+      padding: 18px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .total {
+      padding: 18px;
+      border-radius: 8px;
+      background: var(--green-dark);
+      color: #fff;
+    }
+
+    .total span {
+      display: block;
+      margin-bottom: 8px;
+      color: rgba(255, 255, 255, 0.74);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .total strong {
+      font-size: clamp(2.1rem, 4vw, 3.3rem);
+      line-height: 1;
+    }
+
+    .range-total {
+      margin-top: 8px;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.9rem;
+    }
+
+    .breakdown {
+      margin-top: 18px;
+    }
+
+    .line-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .line-item strong {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar {
+      grid-column: 1 / -1;
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #edf1ed;
+    }
+
+    .bar span {
+      display: block;
+      width: var(--pct);
+      height: 100%;
+      border-radius: inherit;
+      background: var(--color, var(--green));
+    }
+
+    .note {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 24px);
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #1d2522;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 5;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 1180px) {
+      .layout {
+        grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+      }
+
+      .summary {
+        grid-column: 1 / -1;
+        position: static;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        padding: 18px;
+      }
+
+      header,
+      .layout,
+      .insights {
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions {
+        justify-content: flex-start;
+      }
+
+      .preview {
+        min-height: 520px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .row,
+      .checks,
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .segmented {
+        grid-template-columns: 1fr;
+      }
+
+      .visual-wrap {
+        min-height: 310px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .top-actions,
+      input,
+      select,
+      .segmented,
+      .checks {
+        display: none;
+      }
+
+      .layout {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .panel {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Deck Cost Calculator</h1>
+        <p class="subtitle">Build a quick planning estimate for a new deck, including material, railings, stairs, site work, labor, permits, and finish options.</p>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="resetBtn" title="Reset calculator" aria-label="Reset calculator">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7M3 4v6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="primary-btn" id="printBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Print estimate
+        </button>
+      </div>
+    </header>
+
+    <section class="layout" aria-label="Deck calculator">
+      <form class="panel" id="calculatorForm">
+        <h2>Project Inputs</h2>
+
+        <div class="group">
+          <div class="row">
+            <label for="length">Deck length <span class="hint">Feet along the house</span></label>
+            <input id="length" name="length" type="number" min="6" max="60" step="1" value="20">
+          </div>
+          <div class="row">
+            <label for="width">Deck depth <span class="hint">Feet away from the house</span></label>
+            <input id="width" name="width" type="number" min="6" max="40" step="1" value="14">
+          </div>
+          <div class="row">
+            <label for="height">Deck height <span class="hint">Feet above grade</span></label>
+            <input id="height" name="height" type="number" min="1" max="12" step="1" value="3">
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="row wide">
+            <label for="framingType">Structural framing <span class="hint">Materials are priced per square foot, with footings estimated separately.</span></label>
+            <select id="framingType" name="framingType">
+              <option value="pt" selected>Pressure-treated lumber, joists, beams, posts</option>
+              <option value="hybrid">Composite/LVL beams + PT joists hybrid</option>
+            </select>
+          </div>
+          <div class="row wide">
+            <label for="deckingProduct">Composite decking <span class="hint">Material price includes boards plus hidden fasteners, clips, and trim.</span></label>
+            <select id="deckingProduct" name="deckingProduct">
+              <option value="azek">TimberTech AZEK Vintage / Legacy / Arbor</option>
+              <option value="trexPremium" selected>Trex Transcend / Signature</option>
+              <option value="timbertechPro">TimberTech PRO Reserve / Prime+</option>
+              <option value="trexSelect">Trex Select / Enhanced</option>
+            </select>
+          </div>
+          <div class="row wide">
+            <label for="railingSystem">Railing system <span class="hint">Used when railings are enabled in project scope.</span></label>
+            <select id="railingSystem" name="railingSystem">
+              <option value="composite" selected>TimberTech / Trex composite rail with aluminum balusters</option>
+              <option value="glass">Trex Transcend / TimberTech Impression Rail with glass</option>
+              <option value="cable">Cable railing systems</option>
+              <option value="aluminum">Aluminum railing, Westbury / AFCO / Wolf</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="row">
+            <label for="pricePoint">Price point <span class="hint" id="pricePointValue">Typical midpoint</span></label>
+            <input id="pricePoint" name="pricePoint" type="range" min="1" max="3" step="1" value="2">
+          </div>
+          <div class="row">
+            <label for="complexity">Build complexity <span class="hint" id="complexityValue">Standard build</span></label>
+            <input id="complexity" name="complexity" type="range" min="1" max="3" step="1" value="2">
+          </div>
+          <div class="row">
+            <label for="region">Regional cost level</label>
+            <select id="region" name="region">
+              <option value="0.88">Lower cost</option>
+              <option value="1" selected>Typical</option>
+              <option value="1.16">High cost</option>
+              <option value="1.28">Premium metro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="group">
+          <span class="field-title">Project scope</span>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="railings" checked> Railings</label>
+            <label class="check"><input type="checkbox" id="stairs" checked> Stairs</label>
+            <label class="check"><input type="checkbox" id="demo"> Remove old deck</label>
+            <label class="check"><input type="checkbox" id="permit" checked> Permit allowance</label>
+            <label class="check"><input type="checkbox" id="lighting"> Lighting</label>
+            <label class="check"><input type="checkbox" id="skirting"> Skirting</label>
+            <label class="check"><input type="checkbox" id="railAddons" checked> Rail caps & sleeves</label>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="row">
+            <label for="contingency">Contingency <span class="hint">Recommended planning buffer</span></label>
+            <input id="contingency" name="contingency" type="number" min="0" max="30" step="1" value="10">
+          </div>
+        </div>
+      </form>
+
+      <section class="panel preview" aria-label="Deck preview and insights">
+        <h2>Live Preview</h2>
+        <div class="visual-wrap">
+          <div class="deck" id="deckPreview">
+            <div class="stairs" id="stairsPreview"></div>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <strong id="areaMetric">280</strong>
+            <span>square feet</span>
+          </div>
+          <div class="metric">
+            <strong id="perFootMetric">$91</strong>
+            <span>per square foot</span>
+          </div>
+          <div class="metric">
+            <strong id="timelineMetric">4-6</strong>
+            <span>work days</span>
+          </div>
+        </div>
+        <div class="insights">
+          <div class="insight">
+            <b id="materialInsight">Composite is driving durability and upfront cost.</b>
+            <p id="materialCopy">This estimate assumes hidden fasteners and a moderate waste factor for angled cuts and picture framing.</p>
+          </div>
+          <div class="insight">
+            <b id="scopeInsight">Railings and stairs are active.</b>
+            <p id="scopeCopy">Guardrails and stair runs often add more labor than their footprint suggests, especially above 30 inches.</p>
+          </div>
+        </div>
+        <div class="rate-list" id="rateList" aria-label="Active cost assumptions"></div>
+      </section>
+
+      <aside class="summary" aria-label="Cost estimate">
+        <h2>Estimate</h2>
+        <div class="total">
+          <span>Planning total</span>
+          <strong id="totalCost">$25,620</strong>
+          <div class="range-total" id="rangeCost">$22,800 - $29,500 likely range</div>
+        </div>
+
+        <div class="breakdown" id="breakdown"></div>
+        <p class="note">This is a planning calculator, not a bid. Site conditions, framing spans, code requirements, utilities, access, and final design choices can move the real number.</p>
+      </aside>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Estimate reset</div>
+
+  <script>
+    const FRAMING_TYPES = {
+      pt: {
+        label: "Pressure-treated framing",
+        detail: "Standard PT hem-fir or southern yellow pine joists, beams, and posts.",
+        range: [7, 12],
+        color: "#2d6a4f"
+      },
+      hybrid: {
+        label: "Composite/LVL hybrid framing",
+        detail: "Composite or LVL beams paired with PT joists for stronger spans and tighter spacing.",
+        range: [10, 16],
+        color: "#157f86"
+      }
+    };
+
+    const DECKING_PRODUCTS = {
+      azek: {
+        label: "TimberTech AZEK",
+        detail: "Vintage, Legacy, or Arbor capped polymer with full-wrap protection and 30-year warranty.",
+        range: [12, 22],
+        color: "#157f86",
+        insight: "Premium capped polymer decking is selected.",
+        copy: "This option carries the highest board cost in the calculator, with strong durability and lower maintenance."
+      },
+      trexPremium: {
+        label: "Trex Transcend / Signature",
+        detail: "Premium capped composite with fade and stain warranty plus a broad color range.",
+        range: [11, 20],
+        color: "#2d6a4f",
+        insight: "Premium capped composite is selected.",
+        copy: "The estimate balances durable decking with brand-matched railing and hidden fastener assumptions."
+      },
+      timbertechPro: {
+        label: "TimberTech PRO",
+        detail: "Reserve or Prime+ capped composite with good durability and mid-tier warranty.",
+        range: [9, 15],
+        color: "#b85c38",
+        insight: "Mid-range capped composite is selected.",
+        copy: "This keeps the deck in composite territory while pulling material costs closer to the middle of the range."
+      },
+      trexSelect: {
+        label: "Trex Select / Enhanced",
+        detail: "Entry Trex line with solid-core composite and partial cap.",
+        range: [9, 13],
+        color: "#c98c28",
+        insight: "Entry composite decking is selected.",
+        copy: "This is the leaner composite path, with the calculator still adding hidden fasteners and trim allowance."
+      }
+    };
+
+    const RAILING_SYSTEMS = {
+      composite: {
+        label: "Composite rail with aluminum balusters",
+        detail: "TimberTech or Trex matched color system with aluminum insert top rail.",
+        range: [60, 100],
+        labor: [25, 38],
+        color: "#157f86"
+      },
+      glass: {
+        label: "Composite rail with glass",
+        detail: "Trex Transcend or TimberTech Impression Rail with tempered glass infill panels.",
+        range: [120, 200],
+        labor: [38, 50],
+        color: "#556b8f"
+      },
+      cable: {
+        label: "Cable railing",
+        detail: "Feeney, Atlantis, or similar stainless cable with aluminum or steel posts.",
+        range: [130, 190],
+        labor: [40, 50],
+        color: "#7a536f"
+      },
+      aluminum: {
+        label: "Aluminum railing",
+        detail: "Westbury, AFCO, Wolf, or similar powder-coated low-maintenance railing.",
+        range: [75, 120],
+        labor: [25, 42],
+        color: "#b85c38"
+      }
+    };
+
+    const COST_RANGES = {
+      hardware: [1.5, 3],
+      fasteners: [0.75, 1.5],
+      footings: [50, 150],
+      demo: [3, 6],
+      framingLabor: [8, 15],
+      deckingLabor: [7, 14],
+      hiddenFastenerLabor: [1, 2],
+      stairs: [150, 300],
+      permits: [200, 1500],
+      railAddons: [15, 40]
+    };
+
+    const form = document.getElementById("calculatorForm");
+    const deckPreview = document.getElementById("deckPreview");
+    const stairsPreview = document.getElementById("stairsPreview");
+    const toast = document.getElementById("toast");
+
+    const currency = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0
+    });
+
+    const number = new Intl.NumberFormat("en-US", {
+      maximumFractionDigits: 0
+    });
+
+    function value(id) {
+      return Number(document.getElementById(id).value);
+    }
+
+    function checked(id) {
+      return document.getElementById(id).checked;
+    }
+
+    function clamp(input, min, max) {
+      return Math.min(max, Math.max(min, input));
+    }
+
+    function pick(range, point) {
+      if (point === 1) return range[0];
+      if (point === 3) return range[1];
+      return (range[0] + range[1]) / 2;
+    }
+
+    function pricePointLabel(level) {
+      return ["Lower end", "Typical midpoint", "Higher end"][level - 1];
+    }
+
+    function complexityLabel(level) {
+      return ["Simple rectangle", "Standard build", "Detailed design"][level - 1];
+    }
+
+    function calculate() {
+      const length = clamp(value("length"), 6, 60);
+      const width = clamp(value("width"), 6, 40);
+      const height = clamp(value("height"), 1, 12);
+      const point = clamp(value("pricePoint"), 1, 3);
+      const complexity = clamp(value("complexity"), 1, 3);
+      const region = value("region");
+      const contingencyRate = clamp(value("contingency"), 0, 30) / 100;
+      const framingType = FRAMING_TYPES[document.getElementById("framingType").value];
+      const deckingProduct = DECKING_PRODUCTS[document.getElementById("deckingProduct").value];
+      const railingSystem = RAILING_SYSTEMS[document.getElementById("railingSystem").value];
+      const area = length * width;
+      const perimeter = (length * 2) + width;
+      const stairCount = Math.max(3, Math.ceil(height * 1.55));
+      const footingCount = Math.max(4, Math.ceil(area / 50));
+      const railPostCount = Math.max(0, Math.ceil(perimeter / 6) + (checked("stairs") ? 2 : 0));
+      const complexityFactor = [0.88, 1, 1.22][complexity - 1];
+      const heightFactor = height > 6 ? 1.15 : height > 3 ? 1.07 : 1;
+
+      const framing = area * (pick(framingType.range, point) + pick(COST_RANGES.hardware, point)) * heightFactor;
+      const footings = footingCount * pick(COST_RANGES.footings, point) * heightFactor;
+      const decking = area * pick(deckingProduct.range, point);
+      const fasteners = area * pick(COST_RANGES.fasteners, point);
+      const railing = checked("railings") ? perimeter * pick(railingSystem.range, point) : 0;
+      const railAddons = checked("railings") && checked("railAddons") ? railPostCount * pick(COST_RANGES.railAddons, point) : 0;
+      const stairs = checked("stairs") ? stairCount * pick(COST_RANGES.stairs, point) : 0;
+      const demo = checked("demo") ? area * pick(COST_RANGES.demo, point) : 0;
+      const permit = checked("permit") ? pick(COST_RANGES.permits, point) : 0;
+      const lighting = checked("lighting") ? 1250 + (perimeter * 14) : 0;
+      const skirting = checked("skirting") ? (length + width) * height * 16 : 0;
+      const framingLabor = area * pick(COST_RANGES.framingLabor, point) * complexityFactor * heightFactor;
+      const deckingLabor = area * (pick(COST_RANGES.deckingLabor, point) + pick(COST_RANGES.hiddenFastenerLabor, point)) * complexityFactor;
+      const railingLabor = checked("railings") ? perimeter * pick(railingSystem.labor, point) * complexityFactor : 0;
+      const demoLabor = checked("demo") ? area * pick(COST_RANGES.demo, point) : 0;
+      const labor = framingLabor + deckingLabor + railingLabor + demoLabor;
+      const subtotal = (decking + fasteners + framing + footings + railing + railAddons + stairs + demo + permit + lighting + skirting + labor) * region;
+      const contingency = subtotal * contingencyRate;
+      const total = subtotal + contingency;
+      const laborHours = labor / 95;
+
+      return {
+        area,
+        perimeter,
+        stairCount,
+        footingCount,
+        railPostCount,
+        laborHours,
+        total,
+        low: total * 0.89,
+        high: total * 1.15,
+        perFoot: total / area,
+        timeline: Math.max(2, Math.ceil(laborHours / 16)),
+        items: [
+          ["Composite decking", decking * region, deckingProduct.color],
+          ["Fasteners and hardware", fasteners * region, "#c98c28"],
+          ["Structural framing", framing * region, framingType.color],
+          ["Concrete footings", footings * region, "#8e6a52"],
+          ["Railing materials", railing * region, railingSystem.color],
+          ["Rail caps and sleeves", railAddons * region, "#6f7f85"],
+          ["Stairs", stairs * region, "#b85c38"],
+          ["Demolition", demo * region, "#767f78"],
+          ["Permits", permit * region, "#556b8f"],
+          ["Lighting", lighting * region, "#d6a330"],
+          ["Skirting", skirting * region, "#8e6a52"],
+          ["Labor", labor * region, "#1f513c"],
+          ["Contingency", contingency, "#7a536f"]
+        ].filter((item) => item[1] > 0),
+        framingType,
+        deckingProduct,
+        railingSystem,
+        point
+      };
+    }
+
+    function render() {
+      const estimate = calculate();
+      const activeTotal = estimate.items.reduce((sum, item) => sum + item[1], 0);
+      const length = value("length");
+      const width = value("width");
+      const ratio = clamp(length / width, 0.7, 2.6);
+      const deckWidth = clamp(190 * Math.sqrt(ratio), 190, 360);
+      const deckHeight = clamp(deckWidth / ratio, 120, 250);
+
+      deckPreview.style.setProperty("--deck-w", `${deckWidth}px`);
+      deckPreview.style.setProperty("--deck-h", `${deckHeight}px`);
+      deckPreview.style.setProperty("--rail-opacity", checked("railings") ? "1" : "0");
+      deckPreview.style.setProperty("--stairs-opacity", checked("stairs") ? "1" : "0");
+      deckPreview.style.background = `repeating-linear-gradient(90deg, ${estimate.deckingProduct.color} 0 16px, #6b4f3d 16px 19px)`;
+      stairsPreview.style.display = checked("stairs") ? "block" : "none";
+
+      document.getElementById("pricePointValue").textContent = pricePointLabel(value("pricePoint"));
+      document.getElementById("complexityValue").textContent = complexityLabel(value("complexity"));
+      document.getElementById("areaMetric").textContent = number.format(estimate.area);
+      document.getElementById("perFootMetric").textContent = currency.format(estimate.perFoot);
+      document.getElementById("timelineMetric").textContent = `${estimate.timeline}-${estimate.timeline + 2}`;
+      document.getElementById("totalCost").textContent = currency.format(estimate.total);
+      document.getElementById("rangeCost").textContent = `${currency.format(estimate.low)} - ${currency.format(estimate.high)} likely range`;
+      document.getElementById("materialInsight").textContent = estimate.deckingProduct.insight;
+      document.getElementById("materialCopy").textContent = estimate.deckingProduct.copy;
+      document.getElementById("scopeInsight").textContent = scopeHeadline();
+      document.getElementById("scopeCopy").textContent = scopeCopy(estimate);
+      document.getElementById("rateList").innerHTML = rateCards(estimate);
+
+      document.getElementById("breakdown").innerHTML = estimate.items.map(([label, cost, color]) => {
+        const pct = activeTotal ? Math.max(2, (cost / activeTotal) * 100) : 0;
+        return `
+          <div class="line-item">
+            <span>${label}</span>
+            <strong>${currency.format(cost)}</strong>
+            <div class="bar"><span style="--pct:${pct}%; --color:${color}"></span></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function scopeHeadline() {
+      const active = [
+        checked("railings") && "railings",
+        checked("stairs") && "stairs",
+        checked("demo") && "demo",
+        checked("lighting") && "lighting",
+        checked("skirting") && "skirting"
+      ].filter(Boolean);
+
+      if (!active.length) return "Scope is focused on the deck platform.";
+      if (active.length === 1) return `${capitalize(active[0])} is active.`;
+      if (active.length === 2) return `${capitalize(active[0])} and ${active[1]} are active.`;
+      return `${capitalize(active[0])} and ${active.length - 1} more scope items are active.`;
+    }
+
+    function scopeCopy(estimate) {
+      if (checked("stairs") && checked("railings")) {
+        return "Guardrails and stair runs often add more labor than their footprint suggests, especially above 30 inches.";
+      }
+      if (checked("demo")) {
+        return "Removal work adds disposal, hidden-condition risk, and extra labor before the new deck can start.";
+      }
+      if (checked("lighting")) {
+        return "Lighting includes fixtures, wiring allowance, and careful layout around stairs and guardrails.";
+      }
+      return `At roughly ${number.format(estimate.area)} square feet, the deck platform is the main cost driver.`;
+    }
+
+    function rateCards(estimate) {
+      const cards = [
+        [estimate.framingType.label, rangeLabel(estimate.framingType.range, "sq ft"), estimate.framingType.detail],
+        [estimate.deckingProduct.label, rangeLabel(estimate.deckingProduct.range, "sq ft"), estimate.deckingProduct.detail],
+        ["Fasteners, clips, trim", "$0.75-$1.50 / sq ft", "Hidden fastener systems and starter clips are added on top of board cost."],
+        [estimate.railingSystem.label, rangeLabel(estimate.railingSystem.range, "linear ft"), estimate.railingSystem.detail],
+        ["Labor ranges", "$8-$15 framing, $7-$14 deck boards", "Railing labor uses $25-$50 per linear foot, stairs use $150-$300 per step, and demo uses $3-$6 per square foot."],
+        ["Permits", "$200-$1,500", "Typical residential allowance, with final cost set by the local municipality."]
+      ];
+
+      return cards.map(([title, price, detail]) => `
+        <div class="rate-item">
+          <b>${title}</b>
+          <strong>${price}</strong>
+          <span>${detail}</span>
+        </div>
+      `).join("");
+    }
+
+    function rangeLabel(range, unit) {
+      return `$${range[0]}-$${range[1]} / ${unit}`;
+    }
+
+    function capitalize(text) {
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    form.addEventListener("input", render);
+    form.addEventListener("change", render);
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      form.reset();
+      render();
+      showToast("Estimate reset");
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    render();
+  </script>
+</body>
+</html>
